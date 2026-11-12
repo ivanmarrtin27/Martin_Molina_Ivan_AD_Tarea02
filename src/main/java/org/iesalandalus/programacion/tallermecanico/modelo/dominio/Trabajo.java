@@ -1,5 +1,9 @@
 package org.iesalandalus.programacion.tallermecanico.modelo.dominio;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.iesalandalus.programacion.tallermecanico.modelo.TallerMecanicoExcepcion;
 
 import java.time.LocalDate;
@@ -7,14 +11,30 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
+// Para que se pueda usar el import de los Json
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "tipo"
+)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = Revision.class, name = "Revision"), // le quitamos las tildes ya que sino da error
+    @JsonSubTypes.Type(value = Mecanico.class, name = "Mecanico") // le quitamos las tildes ya que sino da error
+})
+
 public abstract class Trabajo {
     public static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final float FACTOR_DIA = 10F;
 
     private Cliente cliente;
     private Vehiculo vehiculo;
+    // añadimos el json 
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate fechaInicio;
+    // lo mismo
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate fechaFin;
+    
     private int horas;
 
     protected Trabajo(){}
@@ -120,7 +140,8 @@ public abstract class Trabajo {
         }
         setFechaFin(fechaFin);
     }
-
+    // No se guarda el precio porque se calcula
+    @JsonIgnore
     public float getPrecio() {
         return getPrecioFijo() + getPrecioEspecifico();
     }
@@ -132,7 +153,9 @@ public abstract class Trabajo {
     private float getDias() {
         return (estaCerrado()) ? (int) ChronoUnit.DAYS.between(fechaInicio, fechaFin) : 0;
     }
-
+    
+    // hacemos lo mismo con el @JsonIgnore
+    @JsonIgnore
     public abstract float getPrecioEspecifico();
 
     @Override
