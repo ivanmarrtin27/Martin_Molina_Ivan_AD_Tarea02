@@ -22,6 +22,7 @@ public class Clientes implements IClientes {
     private Clientes() {
     }
 
+    // Devuelve la única instancia (la crea la primera vez)
     static Clientes getInstancia() {
         if (instancia == null) {
             instancia = new Clientes();
@@ -37,13 +38,18 @@ public class Clientes implements IClientes {
     public void terminar() {
     }
 
+    // Lee el fichero JSON y lo convierte a una lista de Clientes
     private List<Cliente> leer() {
         List<Cliente> listaClientes = new ArrayList<>();
         File file = new File(FICHERO_CLIENTES);
+
+        // Si no existe el fichero, devolvemos lista vacía
         if (!file.exists()) {
             return listaClientes;
         }
+
         try {
+            // Leemos el JSON como árbol de nodos
             JsonNode rootNode = mapper.readTree(file);
             if (rootNode != null && rootNode.isArray()) {
                 return mapper.convertValue(rootNode, new TypeReference<List<Cliente>>() {
@@ -78,11 +84,13 @@ public class Clientes implements IClientes {
         }
     }
 
+    // Devuelve una copia de los clientes del fichero
     @Override
     public List<Cliente> get() {
         return new ArrayList<>(leer());
     }
 
+    // Añade un cliente nuevo
     @Override
     public void insertar(Cliente cliente) throws TallerMecanicoExcepcion {
         Objects.requireNonNull(cliente, "No se puede insertar un cliente nulo.");
@@ -94,6 +102,7 @@ public class Clientes implements IClientes {
         escribir(clientes);
     }
 
+    // Cambia nombre o telefono del cliente y guarda el fichero
     @Override
     public Cliente modificar(Cliente cliente, String nombre, String telefono) throws TallerMecanicoExcepcion {
         Objects.requireNonNull(cliente, "No se puede modificar un cliente nulo.");
@@ -111,6 +120,7 @@ public class Clientes implements IClientes {
                 break;
             }
         }
+
         if (clienteEncontrado == null) {
             throw new TallerMecanicoExcepcion("No existe ningún cliente con ese DNI.");
         }
@@ -118,6 +128,7 @@ public class Clientes implements IClientes {
         return clienteEncontrado;
     }
 
+    // Busca un cliente por su dni usando equals)
     @Override
     public Cliente buscar(Cliente cliente) {
         Objects.requireNonNull(cliente, "No se puede buscar un cliente nulo.");
@@ -126,6 +137,7 @@ public class Clientes implements IClientes {
         return (indice == -1) ? null : clientes.get(indice);
     }
 
+    // Borra un cliente del fichero
     @Override
     public void borrar(Cliente cliente) throws TallerMecanicoExcepcion {
         Objects.requireNonNull(cliente, "No se puede borrar un cliente nulo.");
