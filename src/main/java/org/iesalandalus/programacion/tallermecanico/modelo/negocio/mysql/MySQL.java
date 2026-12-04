@@ -6,30 +6,39 @@ import java.sql.SQLException;
 
 public class MySQL {
 
-    private static final String URL = "jdbc:mysql://44.223.60.143:3306/tallerMecanico";
+    private static final String HOST = "44.223.60.143:3306";
+    private static final String BBDD = "tallerMecanico";
     private static final String USUARIO = "root";
-    private static final String CLAVE = "root";
+    private static final String CONTRASENA = "root";
+
+    private static Connection conexion = null;
 
     private MySQL() {
     }
 
     public static Connection establecerConexion() {
-        Connection conexion = null;
-        try {
-            conexion = DriverManager.getConnection(URL, USUARIO, CLAVE);
-        } catch (SQLException e) {
-            System.out.println("Error al establecer la conexión: " + e.getMessage());
+        if (conexion != null) {
+            return conexion;
+        } else {
+            try {
+                conexion = DriverManager.getConnection("jdbc:mysql://" + HOST + "/" + BBDD, USUARIO, CONTRASENA);
+                System.out.println("Conexión a la base de datos realizada correctamente");
+            } catch (SQLException e) {
+                System.out.println("ERROR MySQL: " + e.toString());
+            }
+            return conexion;
         }
-        return conexion;
     }
 
-    public static void cerrarConexion(Connection conexion) {
-        if (conexion != null) {
-            try {
+    public static void cerrarConexion() {
+        try {
+            if (conexion != null) {
                 conexion.close();
-            } catch (SQLException e) {
-                System.out.println("Error al cerrar la conexión: " + e.getMessage());
+                conexion = null;
+                System.out.println("Conexión a la base de datos cerrada correctamente");
             }
+        } catch (SQLException e) {
+            System.out.println("ERROR MySQL: " + e.toString());
         }
     }
 }

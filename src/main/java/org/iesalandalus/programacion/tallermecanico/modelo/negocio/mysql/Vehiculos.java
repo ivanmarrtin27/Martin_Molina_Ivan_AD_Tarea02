@@ -34,7 +34,7 @@ public class Vehiculos implements IVehiculos {
 
     @Override
     public void terminar() {
-        MySQL.cerrarConexion(conexion);
+        MySQL.cerrarConexion();
         conexion = null;
     }
 

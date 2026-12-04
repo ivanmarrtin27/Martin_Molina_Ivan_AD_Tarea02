@@ -34,7 +34,7 @@ public class Clientes implements IClientes {
 
     @Override
     public void terminar() {
-        MySQL.cerrarConexion(conexion);
+        MySQL.cerrarConexion();
         conexion = null;
     }
 
